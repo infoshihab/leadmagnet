@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bait Builder — Impact</title>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:ital,wght@0,400;0,600;0,700;0,800;1,600;1,700;1,800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #1d6ff2;
+  --red-deep: #0c4fc4;
+  --ink: #0a0a0a;
+  --page: #f7f7f8;
+  --pink: #e8f1fe;
+  --tint: #e8f1fe;
+  --yellow: #fbf3da;
+  --green: #eafaf1;
+  --border: #e2e2e6;
+  --muted: #777;
+  --mono: 'JetBrains Mono', monospace;
+  --display: 'Rethink Sans', sans-serif;
+  --body: 'Inter', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.6;
+  background-image:
+    linear-gradient(rgba(0,0,0,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,0,0,0.035) 1px, transparent 1px);
+  background-size: 28px 28px;
+  min-height: 100vh;
+}
+
+/* TOP BAR */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--ink);
+  border-bottom: 3px solid var(--red);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2rem;
+  height: 52px;
+}
+.topbar-brand {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: #fff;
+  letter-spacing: -0.01em;
+}
+.topbar-brand span { color: var(--red); }
+.topbar-right { display: flex; align-items: center; gap: 1rem; }
+.topbar-label {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(255,255,255,0.4);
+}
+.btn-pdf {
+  background: var(--red);
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  padding: 0.38rem 1rem;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-pdf:hover { background: var(--red-deep); }
+
+/* WRAPPER */
+.wrap { max-width: 900px; margin: 0 auto; padding: 3rem 2rem 5rem; }
+
+/* HERO */
+.hero { margin-bottom: 2rem; }
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--red);
+  margin-bottom: 0.75rem;
+}
+.hero h1 {
+  font-family: var(--display);
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-bottom: 1rem;
+}
+.hero h1 em { color: var(--red); font-style: italic; }
+.hero-sub {
+  font-size: 1rem;
+  color: #555;
+  max-width: 580px;
+  line-height: 1.6;
+  font-weight: 400;
+}
+.hero-line {
+  width: 60px; height: 3px;
+  background: var(--red);
+  margin: 1.5rem 0;
+}
+
+/* PROGRESS PILLS */
+.progress-pills {
+  display: flex; flex-wrap: wrap; gap: 0.5rem;
+  margin-bottom: 2.5rem;
+}
+.pill {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 20px;
+  padding: 0.35rem 0.95rem 0.35rem 0.4rem;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: none;
+}
+.pill:not(.disabled):hover { background: var(--red); }
+.pill.active { background: var(--red); }
+.pill.done { background: #1a1a1a; }
+.pill.done .pill-num { background: #22c55e; }
+.pill.disabled { opacity: 0.4; cursor: not-allowed; }
+.pill-num {
+  background: var(--red);
+  color: #fff;
+  border-radius: 50%;
+  width: 20px; height: 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.62rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.pill.active .pill-num { background: #fff; color: var(--red); }
+
+/* PANES */
+.pane { display: none; }
+.pane.active { display: block; }
+
+/* SECTION CARD */
+.section-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--red);
+  border-radius: 0 10px 10px 0;
+  padding: 2rem 2rem 2rem 1.75rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.045);
+}
+.sec-label {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--red);
+  margin-bottom: 0.5rem;
+}
+.section-card h2 {
+  font-family: var(--display);
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin-bottom: 0.7rem;
+}
+.section-card h2 em { color: var(--red); font-style: italic; }
+.section-card .sec-desc {
+  color: #555;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+  max-width: 640px;
+}
+
+/* CATEGORY BANNER */
+.cat-banner {
+  background: var(--ink);
+  color: #fff;
+  border-radius: 7px;
+  padding: 0.7rem 1.25rem;
+  margin: 1.5rem 0 1rem;
+  display: flex; align-items: center; gap: 0.75rem;
+}
+.cat-banner-label {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(255,255,255,0.45);
+  white-space: nowrap;
+}
+.cat-banner-title {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.cat-banner-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  flex-shrink: 0;
+}
+
+/* QUESTIONS */
+.q-block {
+  margin-bottom: 1.25rem;
+  background: var(--page);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.1rem 1.25rem;
+}
+.q-label {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--red);
+  margin-bottom: 0.4rem;
+}
+.q-text {
+  font-family: var(--display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 0.7rem;
+  line-height: 1.4;
+  color: var(--ink);
+}
+textarea, input[type="text"] {
+  width: 100%;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 0.92rem;
+  padding: 0.75rem 1rem;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  line-height: 1.5;
+}
+textarea:focus, input[type="text"]:focus {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px rgba(233,13,65,0.08);
+}
+textarea::placeholder, input::placeholder {
+  color: #aaa;
+  font-style: italic;
+  font-size: 0.88rem;
+}
+
+/* HINT CHIPS */
+.hint-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.65rem; }
+.hint-chip {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 0.25rem 0.7rem;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.03em;
+  color: #666;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.hint-chip:hover {
+  border-color: var(--red);
+  color: var(--red);
+  background: var(--pink);
+}
+
+/* AI ASSIST */
+.ai-assist-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--ink);
+  border: none;
+  border-radius: 6px;
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.55rem 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 0.85rem;
+}
+.ai-assist-btn::before {
+  content: '✦';
+  color: var(--red);
+}
+.ai-assist-btn:hover { background: var(--red); }
+.ai-assist-btn:hover::before { color: #fff; }
+.ai-assist-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.spinner {
+  width: 11px; height: 11px;
+  border: 1.5px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: none;
+}
+.ai-assist-btn.loading .spinner { display: block; }
+.ai-assist-btn.loading::before { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* AI RESPONSE — Impact green callout */
+.ai-response {
+  margin-top: 1rem;
+  background: var(--green);
+  border-left: 4px solid #22c55e;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: #1a4d2e;
+  display: none;
+  white-space: pre-wrap;
+}
+.ai-response.visible { display: block; }
+.ai-response-label {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #166534;
+  margin-bottom: 0.55rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+}
+.ai-response-text { /* legacy text fallback */ }
+
+/* ===== SUGGESTION ENGINE (cards + chips) ===== */
+.sg-group { margin-top: 0.9rem; }
+.sg-group-label {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #166534;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+.sg-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
+.sg-card {
+  background: #fff;
+  border: 1px solid #cdeede;
+  border-radius: 9px;
+  padding: 0.85rem 0.9rem;
+  cursor: pointer;
+  transition: all 0.14s;
+  display: flex; flex-direction: column; gap: 0.35rem;
+  text-align: left;
+  position: relative;
+}
+.sg-card:hover { border-color: #22c55e; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(34,197,94,0.12); }
+.sg-card.added { border-color: #22c55e; background: #f3fdf7; }
+.sg-card-top { display: flex; align-items: center; gap: 0.5rem; }
+.sg-card-icon {
+  width: 30px; height: 30px; border-radius: 7px;
+  background: var(--green);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.95rem; flex-shrink: 0;
+}
+.sg-card-title {
+  font-family: var(--display); font-weight: 700; font-size: 0.86rem;
+  line-height: 1.2; color: var(--ink); flex: 1;
+}
+.sg-card-add {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #166534; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.8rem; font-weight: 700; flex-shrink: 0;
+  transition: all 0.14s;
+}
+.sg-card.added .sg-card-add { background: #22c55e; }
+.sg-card-desc { font-size: 0.76rem; color: #555; line-height: 1.45; }
+
+.sg-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.sg-chip {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  background: #fff; border: 1px solid #cdeede;
+  border-radius: 20px; padding: 0.3rem 0.7rem 0.3rem 0.55rem;
+  font-size: 0.74rem; color: #1a4d2e; cursor: pointer;
+  transition: all 0.14s; font-family: var(--body);
+}
+.sg-chip:hover { border-color: #22c55e; background: #f3fdf7; }
+.sg-chip.added { background: #166534; color: #fff; border-color: #166534; }
+.sg-chip .ic {
+  width: 15px; height: 15px; border-radius: 50%;
+  background: #166534; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.62rem; font-weight: 700;
+}
+.sg-chip.added .ic { background: #fff; color: #166534; }
+.sg-addall {
+  background: #166534; color: #fff; border: none;
+  border-radius: 6px; padding: 0.45rem 0.9rem;
+  font-family: var(--mono); font-size: 0.6rem;
+  text-transform: uppercase; letter-spacing: 0.07em;
+  cursor: pointer; margin-top: 0.7rem; transition: background 0.14s;
+}
+.sg-addall:hover { background: #14532d; }
+.sg-note { font-size: 0.8rem; color: #1a4d2e; line-height: 1.55; margin-top: 0.3rem; }
+
+/* ===== VISUAL OUTPUT (blueprint) ===== */
+.viz-loading {
+  border: 1.5px dashed var(--border);
+  border-radius: 10px;
+  padding: 2rem;
+  display: flex; align-items: center; justify-content: center; gap: 0.7rem;
+  color: var(--muted); font-size: 0.85rem; font-style: italic;
+}
+.viz-loading .sp {
+  width: 15px; height: 15px;
+  border: 2px solid var(--tint); border-top-color: var(--red);
+  border-radius: 50%; animation: spin 0.7s linear infinite;
+}
+.viz { animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* avatar / hero card */
+.viz-avatar {
+  display: flex; gap: 1.1rem; align-items: flex-start;
+  background: var(--ink); color: #fff; border-radius: 12px;
+  padding: 1.4rem 1.5rem;
+}
+.viz-avatar .ava-badge {
+  width: 58px; height: 58px; border-radius: 14px;
+  background: var(--red); display: flex; align-items: center; justify-content: center;
+  font-size: 1.7rem; flex-shrink: 0;
+}
+.viz-avatar .ava-body { flex: 1; }
+.viz-avatar .ava-tag {
+  font-family: var(--mono); font-size: 0.58rem; text-transform: uppercase;
+  letter-spacing: 0.1em; color: rgba(255,255,255,0.5); margin-bottom: 0.3rem;
+}
+.viz-avatar .ava-name {
+  font-family: var(--display); font-weight: 800; font-size: 1.35rem;
+  letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 0.4rem;
+}
+.viz-avatar .ava-name em { color: var(--red); font-style: italic; }
+.viz-avatar .ava-desc { font-size: 0.85rem; color: rgba(255,255,255,0.8); line-height: 1.55; }
+
+/* stat tiles */
+.viz-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 0.6rem; margin-top: 0.8rem; }
+.stat-tile {
+  background: #fff; border: 1px solid var(--border); border-radius: 10px;
+  padding: 1rem; text-align: center;
+}
+.stat-tile .st-icon { font-size: 1.2rem; margin-bottom: 0.3rem; }
+.stat-tile .st-num {
+  font-family: var(--display); font-weight: 800; font-size: 1.5rem;
+  color: var(--red); letter-spacing: -0.02em; line-height: 1;
+}
+.stat-tile .st-label {
+  font-family: var(--mono); font-size: 0.56rem; text-transform: uppercase;
+  letter-spacing: 0.08em; color: var(--muted); margin-top: 0.35rem;
+}
+
+/* bullet visual cards */
+.viz-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.8rem; }
+.viz-card {
+  background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--red);
+  border-radius: 0 9px 9px 0; padding: 0.9rem 1rem;
+}
+.viz-card .vc-icon { font-size: 1.05rem; margin-bottom: 0.3rem; }
+.viz-card .vc-title { font-family: var(--display); font-weight: 700; font-size: 0.85rem; margin-bottom: 0.2rem; }
+.viz-card .vc-text { font-size: 0.78rem; color: #555; line-height: 1.45; }
+
+/* funnel map */
+.viz-funnel { display: flex; flex-direction: column; gap: 0; margin-top: 0.8rem; }
+.funnel-step { display: flex; align-items: stretch; gap: 0; }
+.funnel-bar {
+  background: var(--ink); color: #fff; border-radius: 9px;
+  padding: 0.85rem 1.1rem; flex: 1; display: flex; align-items: center; gap: 0.85rem;
+  position: relative;
+}
+.funnel-step:nth-child(1) .funnel-bar { background: #1a1a1a; }
+.funnel-step .f-rung {
+  width: 26px; height: 26px; border-radius: 50%; background: var(--red); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-family: var(--mono);
+  font-size: 0.7rem; font-weight: 700; flex-shrink: 0;
+}
+.funnel-step .f-body { flex: 1; }
+.funnel-step .f-name { font-family: var(--display); font-weight: 700; font-size: 0.9rem; }
+.funnel-step .f-sub { font-size: 0.72rem; color: rgba(255,255,255,0.55); margin-top: 0.1rem; }
+.funnel-step .f-price {
+  font-family: var(--display); font-weight: 800; font-size: 1.05rem; color: var(--red);
+  white-space: nowrap;
+}
+.funnel-connector { height: 14px; width: 2px; background: var(--border); margin-left: calc(1.1rem + 13px); }
+
+/* horizontal distribution / bar viz */
+.viz-bars { margin-top: 0.85rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.bar-row { display: flex; align-items: center; gap: 0.7rem; }
+.bar-label { font-size: 0.74rem; color: #444; width: 120px; flex-shrink: 0; text-align: right; font-family: var(--mono); }
+.bar-track { flex: 1; height: 22px; background: var(--page); border-radius: 6px; overflow: hidden; border: 1px solid var(--border); }
+.bar-fill {
+  height: 100%; background: linear-gradient(90deg, var(--red), var(--red-deep));
+  border-radius: 6px 0 0 6px; display: flex; align-items: center; justify-content: flex-end;
+  padding-right: 0.5rem; color: #fff; font-size: 0.68rem; font-weight: 600;
+  width: 0; transition: width 0.9s cubic-bezier(.2,.8,.2,1);
+}
+.bar-fill.alt { background: linear-gradient(90deg, #22c55e, #16a34a); }
+
+/* comparison dual columns */
+.viz-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin-top: 0.85rem; }
+
+/* device mockup */
+.viz-mockup { display: flex; justify-content: center; margin-top: 0.9rem; }
+.device {
+  width: 230px; border: 8px solid var(--ink); border-radius: 22px;
+  background: #fff; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+}
+.device .scr { padding: 0; }
+.device .scr-top { background: var(--red); height: 64px; display: flex; align-items: center; justify-content: center; color: #fff; font-family: var(--display); font-weight: 800; font-size: 0.8rem; text-align: center; padding: 0 0.8rem; }
+.device .scr-body { padding: 0.8rem 0.9rem; }
+.device .scr-line { height: 7px; background: var(--border); border-radius: 4px; margin-bottom: 0.45rem; }
+.device .scr-line.s { width: 60%; }
+.device .scr-cta { margin-top: 0.7rem; background: var(--red); color: #fff; text-align: center; border-radius: 6px; padding: 0.45rem; font-size: 0.66rem; font-family: var(--display); font-weight: 700; }
+.device .scr-field { border: 1px solid var(--border); border-radius: 5px; height: 22px; margin-bottom: 0.4rem; }
+
+.viz-section-h {
+  font-family: var(--mono); font-size: 0.58rem; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--red); margin: 0 0 0.2rem;
+}
+.output-block { margin-bottom: 1.6rem; }
+
+@media (max-width: 720px) {
+  .sg-cards, .viz-cards, .viz-compare { grid-template-columns: 1fr; }
+  .viz-stats { grid-template-columns: 1fr; }
+  .bar-label { width: 84px; }
+}
+
+
+/* OFFER-TYPE GRID (cards you can select) */
+.offer-grid {
+  display: flex; flex-direction: column; gap: 0.6rem; margin: 1rem 0 0.5rem;
+}
+.offer-option {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  display: flex; gap: 1rem; align-items: flex-start;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.offer-option:hover { border-color: var(--red); }
+.offer-option.selected {
+  border-color: var(--red);
+  background: var(--pink);
+}
+.offer-icon {
+  width: 38px; height: 38px;
+  background: var(--pink);
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+.offer-option.selected .offer-icon { background: #fff; }
+.o-name {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-bottom: 0.15rem;
+}
+.o-tag {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--red);
+  margin-bottom: 0.3rem;
+}
+.o-desc { font-size: 0.83rem; color: #555; line-height: 1.5; }
+
+/* FORMAT TOGGLE (physical vs digital) */
+.format-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+  margin: 1rem 0 0.5rem;
+}
+.format-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.1rem 1.2rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.format-card:hover { border-color: var(--red); transform: translateY(-1px); }
+.format-card.selected { border-color: var(--red); background: var(--pink); }
+.format-card .icon { font-size: 1.4rem; margin-bottom: 0.45rem; }
+.format-card .name {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-bottom: 0.25rem;
+}
+.format-card .desc { font-size: 0.8rem; color: #555; line-height: 1.45; }
+
+/* NAV ROW */
+.nav-row {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 2rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.btn-next {
+  background: var(--red);
+  color: #fff;
+  border: none;
+  border-radius: 7px;
+  padding: 0.85rem 1.75rem;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: -0.01em;
+}
+.btn-next:hover { background: var(--red-deep); transform: translateY(-1px); }
+.btn-back {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 0.8rem 1.25rem;
+  font-family: var(--body);
+  font-weight: 500;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-back:hover { color: var(--ink); border-color: var(--ink); }
+
+/* CALLOUT */
+.callout {
+  border-radius: 8px;
+  padding: 1.1rem 1.25rem;
+  margin: 1.25rem 0;
+  display: flex; gap: 0.9rem; align-items: flex-start;
+}
+.callout.red { background: var(--pink); border-left: 4px solid var(--red); }
+.callout.yellow { background: var(--yellow); border-left: 4px solid #f0a500; }
+.callout.green { background: var(--green); border-left: 4px solid #22c55e; }
+.callout-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 0.05rem; }
+.callout-head {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.92rem;
+  margin-bottom: 0.2rem;
+}
+.callout.red .callout-head { color: var(--red-deep); }
+.callout.yellow .callout-head { color: #8a5e00; }
+.callout.green .callout-head { color: #166534; }
+.callout-text { font-size: 0.86rem; color: #444; line-height: 1.55; }
+
+/* THE 100-VISITOR TEST — comparison cards */
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+  margin: 1.25rem 0;
+}
+.compare-card {
+  border-radius: 8px;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--border);
+}
+.compare-card.lose { background: var(--page); }
+.compare-card.win { background: var(--green); border-color: #22c55e; }
+.compare-tag {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.4rem;
+}
+.compare-card.lose .compare-tag { color: var(--muted); }
+.compare-card.win .compare-tag { color: #166534; }
+.compare-head {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.4rem;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.15rem;
+}
+.compare-card.win .compare-head { color: #166534; }
+.compare-sub { font-size: 0.8rem; color: #555; line-height: 1.45; }
+
+/* SNIPPET (dark) for copy-ready output */
+.snippet {
+  background: var(--ink);
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 0;
+}
+.snippet-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.snippet-label {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(255,255,255,0.45);
+}
+.copy-btn {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 4px;
+  color: rgba(255,255,255,0.7);
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  padding: 0.25rem 0.65rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.copy-btn:hover { background: var(--red); color: #fff; border-color: var(--red); }
+.snippet-body {
+  padding: 1.1rem 1.2rem;
+  color: #e2e8f0;
+  font-family: var(--body);
+  font-size: 0.88rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  min-height: 60px;
+}
+.snippet-loading {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: rgba(255,255,255,0.5);
+  font-size: 0.82rem;
+  font-style: italic;
+  font-family: var(--body);
+}
+.snippet-loading-spinner {
+  width: 13px; height: 13px;
+  border: 2px solid rgba(233,13,65,0.2);
+  border-top-color: var(--red);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+.output-block { margin-bottom: 1.25rem; }
+.output-title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.05rem;
+  margin-bottom: 0.55rem;
+  letter-spacing: -0.01em;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.output-title .num {
+  background: var(--red);
+  color: #fff;
+  border-radius: 50%;
+  width: 22px; height: 22px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 0.7rem; font-weight: 700;
+  font-family: var(--mono);
+}
+
+/* CLOSER */
+.closer {
+  background: var(--ink);
+  color: #fff;
+  border-radius: 10px;
+  padding: 2rem 2.5rem;
+  text-align: center;
+  margin-top: 2.5rem;
+}
+.closer-quote {
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.35;
+  margin-bottom: 0.55rem;
+}
+.closer-quote em { color: var(--red); }
+.closer-sub {
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.45);
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+@media print {
+  .topbar { position: static; }
+  .btn-pdf, .btn-next, .btn-back, .ai-assist-btn, .copy-btn { display: none; }
+  body { background: white; background-image: none; }
+  .pane { display: block !important; }
+  .progress-pills { display: none; }
+}
+
+@media (max-width: 720px) {
+  .wrap { padding: 2rem 1rem 4rem; }
+  .topbar { padding: 0 1rem; }
+  .topbar-label { display: none; }
+  .section-card { padding: 1.5rem 1.25rem 1.5rem 1rem; }
+  .format-grid, .compare-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<!-- BUILD: no-gate-v2 | opens on Step 1 | gate removed -->
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-brand">IMPACT AI <span>ACADEMY</span></div>
+  <div class="topbar-right">
+    <div class="topbar-label">An Impact AI Academy Tool</div>
+    <button class="btn-pdf" onclick="window.print()">↓ Save PDF</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="eyebrow">An Impact AI Academy Tool</div>
+    <h1>Build Your<br><em>Bait</em> In 4 Steps.</h1>
+    <div class="hero-line"></div>
+    <div class="hero-sub">The bait is whatever attracts your dream customer and repels everyone else, the first rung of your Value Ladder. This tool walks you through matching the bait to the buyer, picking your offer type, choosing the format, and stacking the funnel that makes a free offer pay for itself.</div>
+  </div>
+
+  <!-- PROGRESS PILLS -->
+  <div class="progress-pills" id="progressPills"></div>
+
+
+  <!-- STEP 1 -->
+  <div class="pane active" id="step1">
+    <div class="section-card">
+      <div class="sec-label">Step 01 — Match The Bait To The Buyer</div>
+      <h2>What Do Your Dream Clients <em>Actually Want?</em></h2>
+      <div class="sec-desc">Brunson's <em>108 Proven Split Test Winners</em> worked because beginners didn't know what a split test was, but his dream clients did, and were hungry for it. The bait self-selected the right people. When you know exactly what your dream clients want, attracting them becomes easy.</div>
+
+      <div class="q-block">
+        <div class="q-label">Q1 · Your Offer</div>
+        <div class="q-text">What do you sell, and who is the dream customer for it?</div>
+        <textarea id="q1_product" rows="2" placeholder="e.g. AI automation systems for real estate syndicators raising capital"></textarea>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label">Q2 · The Result</div>
+        <div class="q-text">What is the #1 result your dream client wants? (the highest-level transformation)</div>
+        <textarea id="q1_result" rows="2" placeholder="e.g. raise their next fund without chasing investors manually"></textarea>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label">Q3 · Their Language</div>
+        <div class="q-text">What words, terms, or jargon do they use that beginners wouldn't? (this is what self-selects the right buyer)</div>
+        <textarea id="q1_language" rows="2" placeholder="e.g. 506(c), accredited investor, deal flow, PPM, cap rate"></textarea>
+        <div class="hint-chips">
+          <span class="hint-chip" onclick="appendHint('q1_language','insider acronyms')">insider acronyms</span>
+          <span class="hint-chip" onclick="appendHint('q1_language','tool names they use')">tool names</span>
+          <span class="hint-chip" onclick="appendHint('q1_language','metrics they track')">metrics they track</span>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label">Q4 · The Hook Idea</div>
+        <div class="q-text">What single most-valuable solution could you splinter off and give away? (the unique, sexy, or fun piece, not boring general knowledge)</div>
+        <textarea id="q1_idea" rows="2" placeholder="e.g. the exact 7-email investor nurture sequence that filled my last raise"></textarea>
+      </div>
+
+      <button class="ai-assist-btn" onclick="getAIAssist('step1')" id="btn_step1">
+        <span class="spinner"></span> Ask the AI: What bait would self-select my dream buyer?
+      </button>
+      <div class="ai-response" id="ai_step1">
+        <div class="ai-response-label">✦ Impact AI Academy</div>
+        <div class="sg-body" id="sg_step1"></div>
+        <div class="ai-response-text"></div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-next" onclick="goToStep(2)">Next: Pick Your Offer Type →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="pane" id="step2">
+    <div class="section-card">
+      <div class="sec-label">Step 02 — The Five Building Blocks</div>
+      <h2>Pick Your <em>Offer Type.</em></h2>
+      <div class="sec-desc">The first purchase is the hardest to get, so you offer value at a very low price and guide buyers up the ladder. Brunson's five offer types, by price band and use case. Pick the one that fits your market. You can test others later.</div>
+
+      <div class="offer-grid">
+        <div class="offer-option" data-offer="Free-Plus-Shipping (free product, customer covers shipping; ~lose money on frontend, profit via upsells; best way to find which subscribers are buyers)" onclick="selectOffer(this)">
+          <div class="offer-icon">📦</div>
+          <div>
+            <div class="o-tag">Brunson's favorite</div>
+            <div class="o-name">Free-Plus-Shipping</div>
+            <div class="o-desc">Give away a great product free; customer pays shipping. Qualifies buyers (a credit card proves intent). Usually loses on the frontend, breaks even or profits via upsells.</div>
+          </div>
+        </div>
+        <div class="offer-option" data-offer="Trial (very low-cost trial, most popular $1, billed in full a few days later if kept; needs a card; best for non-shipped items: digital downloads, software, membership sites)" onclick="selectOffer(this)">
+          <div class="offer-icon">🎟️</div>
+          <div>
+            <div class="o-tag">$1 typical</div>
+            <div class="o-name">Trial</div>
+            <div class="o-desc">A low-cost trial billed the full amount later if kept. Card required to prove they're a buyer. Best for things you don't ship: digital, software, memberships.</div>
+          </div>
+        </div>
+        <div class="offer-option" data-offer="Tripwire (small splinter of core product, one module/session, steep discount, typically ~$7; physical or digital; popularized by Ryan Deiss and Perry Belcher)" onclick="selectOffer(this)">
+          <div class="offer-icon">⚡</div>
+          <div>
+            <div class="o-tag">~$7</div>
+            <div class="o-name">Tripwire</div>
+            <div class="o-desc">A small "splinter" of your core product, one module or session, at a steep discount. Physical or digital. Gets the first transaction done cheaply.</div>
+          </div>
+        </div>
+        <div class="offer-option" data-offer="Self-Liquidating Offer / SLO (~$37-$97; goal is for the frontend product to liquidate/cover ad costs so upsells become pure profit; often paired with a free video/report/ebook bribe on a squeeze page)" onclick="selectOffer(this)">
+          <div class="offer-icon">💧</div>
+          <div>
+            <div class="o-tag">$37–$97</div>
+            <div class="o-name">Self-Liquidating Offer (SLO)</div>
+            <div class="o-desc">Priced so the frontend product covers your ad costs, then every upsell is pure profit. Often paired with a free video/report/ebook "bribe" on the squeeze page.</div>
+          </div>
+        </div>
+        <div class="offer-option" data-offer="Straight Sale (regular sale of a high-ticket item ~$97 to $5,000+; takes more selling; usually introduced to warm market or people already through your funnels and bonded with the Attractive Character)" onclick="selectOffer(this)">
+          <div class="offer-icon">💎</div>
+          <div>
+            <div class="o-tag">$97–$5,000+</div>
+            <div class="o-name">Straight Sale</div>
+            <div class="o-desc">A regular high-ticket sale. Takes more selling, usually shown to warm market or people who've already been through your funnels and bonded with your Attractive Character.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout yellow">
+        <div class="callout-icon">⚠️</div>
+        <div>
+          <div class="callout-head">Free-Plus-Shipping doesn't always work</div>
+          <div class="callout-text">Brunson's neuropathy supplement never made the numbers work as free-plus-shipping. Switching to a straight sale worked great. Default to free-plus-shipping, but test for your market.</div>
+        </div>
+      </div>
+
+      <button class="ai-assist-btn" onclick="getAIAssist('step2')" id="btn_step2">
+        <span class="spinner"></span> Ask the AI: Which offer type fits my market?
+      </button>
+      <div class="ai-response" id="ai_step2">
+        <div class="ai-response-label">✦ Impact AI Academy</div>
+        <div class="sg-body" id="sg_step2"></div>
+        <div class="ai-response-text"></div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="goToStep(1)">← Back</button>
+      <button class="btn-next" onclick="goToStep(3)">Next: Format & Order Bump →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="pane" id="step3">
+    <div class="section-card">
+      <div class="sec-label">Step 03 — Format & Order Bump</div>
+      <h2>Make It <em>Physical,</em> Then Bump It.</h2>
+      <div class="sec-desc">Why physical beats a free digital download: it keeps the power of "free," the shipping card qualifies the buyer, it enables a one-click upsell, and a physical item in the mail has higher perceived value. "If someone isn't willing to pull out a card and pay a few bucks for shipping, they probably aren't going to buy your other products either."</div>
+
+      <div class="cat-banner">
+        <div class="cat-banner-dot"></div>
+        <div class="cat-banner-label">Choose 1 of 2</div>
+        <div class="cat-banner-title">Your bait format</div>
+      </div>
+
+      <div class="format-grid">
+        <div class="format-card" data-format="Physical free-plus-shipping (book/CD/DVD/physical item; keeps power of free, card qualifies buyer, enables one-click upsell, higher perceived value)" onclick="selectFormat(this)">
+          <div class="icon">📕</div>
+          <div class="name">Physical (Free-Plus-Shipping)</div>
+          <div class="desc">Book, CD, DVD, or physical item. Card required for shipping qualifies the buyer and unlocks one-click upsells.</div>
+        </div>
+        <div class="format-card" data-format="Digital lead magnet / bribe (free video, report, or ebook given for an email on a squeeze page; used when the next offer (SLO ~$27-$97) is priced too high to lead with free-plus-shipping)" onclick="selectFormat(this)">
+          <div class="icon">📄</div>
+          <div class="name">Digital "Bribe"</div>
+          <div class="desc">Free video, report, or ebook in exchange for an email. Use when your next offer (an SLO) is too high to lead with free-plus-shipping.</div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label">Q5 · The Bait Itself</div>
+        <div class="q-text">Name your bait and one line on what's inside.</div>
+        <textarea id="q3_bait" rows="2" placeholder="e.g. 'The Investor Magnet Playbook': the 7-email sequence that filled my last $4M raise"></textarea>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label">Q6 · The Order Form Bump</div>
+        <div class="q-text">After the card field, before submit, what small related add-on can you offer? (Brunson's $37 bump got ~34% take rate, restoring frontend revenue you lose by leading with free)</div>
+        <textarea id="q3_bump" rows="2" placeholder="e.g. $37, the fill-in-the-blank investor email swipe file"></textarea>
+      </div>
+
+      <button class="ai-assist-btn" onclick="getAIAssist('step3')" id="btn_step3">
+        <span class="spinner"></span> Ask the AI: Refine my bait + suggest the order bump
+      </button>
+      <div class="ai-response" id="ai_step3">
+        <div class="ai-response-label">✦ Impact AI Academy</div>
+        <div class="sg-body" id="sg_step3"></div>
+        <div class="ai-response-text"></div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="goToStep(2)">← Back</button>
+      <button class="btn-next" onclick="goToStep(4)">Next: Stack The Funnel →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="pane" id="step4">
+    <div class="section-card">
+      <div class="sec-label">Step 04 — The One-Hundred-Visitor Test</div>
+      <h2>Stack The Funnel So <em>Free Pays For Itself.</em></h2>
+      <div class="sec-desc">The math behind leading with free. Same 100 cold visitors, two different frontends:</div>
+
+      <div class="compare-grid">
+        <div class="compare-card lose">
+          <div class="compare-tag">Paid $197 frontend</div>
+          <div class="compare-head">$197</div>
+          <div class="compare-sub">~1% of 100 cold visitors buy → $197 and 1 new customer.</div>
+        </div>
+        <div class="compare-card win">
+          <div class="compare-tag">Free-Plus-Shipping + upsell</div>
+          <div class="compare-head">$394</div>
+          <div class="compare-sub">~8% take the free offer, ~25% of those take the $197 upsell → $394 and 8 new buyers. ~2× the money, 7× the customers.</div>
+        </div>
+      </div>
+
+      <div class="callout green">
+        <div class="callout-icon">📈</div>
+        <div>
+          <div class="callout-head">The real example stack (108 Split Test book)</div>
+          <div class="callout-text">Free book + $37 order-bump → Upsell 1: Instant Traffic Hacks ($197) → Upsell 2: Perfect Webinar ($297) → Upsell 3: High-Ticket Secrets ($997). Averaged ~$66 immediate revenue per free book given away.</div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label">Q7 · Upsell 1 (OTO)</div>
+        <div class="q-text">Right after the bait, what's the first one-click upsell?</div>
+        <textarea id="q4_oto1" rows="1" placeholder="e.g. $197, done-with-you investor CRM setup"></textarea>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label">Q8 · Upsell 2 & 3 (optional)</div>
+        <div class="q-text">What ascends after that? (each step delivers more value at a higher price)</div>
+        <textarea id="q4_oto2" rows="2" placeholder="e.g. $297, the full automation buildout; $997, quarterly raise-management retainer"></textarea>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label">Q9 · Business Type</div>
+        <div class="q-text">Which fits you? (shapes how we recommend you build the bait)</div>
+        <input type="text" id="q4_biztype" placeholder="Author/Coach/Consultant · eCommerce · Network Marketer · Affiliate · Offline Business">
+      </div>
+
+      <button class="ai-assist-btn" onclick="getAIAssist('step4')" id="btn_step4">
+        <span class="spinner"></span> Ask the AI: Run my 100-visitor revenue math
+      </button>
+      <div class="ai-response" id="ai_step4">
+        <div class="ai-response-label">✦ Impact AI Academy</div>
+        <div class="sg-body" id="sg_step4"></div>
+        <div class="ai-response-text"></div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="goToStep(3)">← Back</button>
+      <button class="btn-next" onclick="generateOutput()">✦ Generate My Bait Blueprint →</button>
+    </div>
+  </div>
+
+  <!-- OUTPUT -->
+  <div class="pane" id="output">
+    <div class="section-card">
+      <div class="sec-label">Your Deliverable</div>
+      <h2>Your Bait <em>Blueprint.</em></h2>
+      <div class="sec-desc">Built from your inputs and the DotCom Secrets bait framework. Copy any block straight into your funnel build.</div>
+
+      <div class="output-block">
+        <div class="output-title"><span class="num">1</span> The Bait, Matched To The Buyer</div>
+        <div id="out_bait"><div class="viz-loading"><span class="sp"></span> Designing your bait…</div></div>
+      </div>
+
+      <div class="output-block">
+        <div class="output-title"><span class="num">2</span> Offer Type & Why It Fits</div>
+        <div id="out_offer"><div class="viz-loading"><span class="sp"></span> Selecting your building block…</div></div>
+      </div>
+
+      <div class="output-block">
+        <div class="output-title"><span class="num">3</span> Format + Order Bump</div>
+        <div id="out_format"><div class="viz-loading"><span class="sp"></span> Building your frontend…</div></div>
+      </div>
+
+      <div class="output-block">
+        <div class="output-title"><span class="num">4</span> The Funnel Stack + 100-Visitor Math</div>
+        <div id="out_stack"><div class="viz-loading"><span class="sp"></span> Running your revenue model…</div></div>
+      </div>
+
+      <div class="output-block">
+        <div class="output-title"><span class="num">5</span> Build It This Week</div>
+        <div id="out_action"><div class="viz-loading"><span class="sp"></span> Mapping your build plan…</div></div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn-back" onclick="goToStep(4)">← Edit My Inputs</button>
+        <button class="btn-back" onclick="resetAll()">↺ Start Over</button>
+      </div>
+    </div>
+
+    <div class="closer">
+      <div class="closer-quote">"Create your bait, and do it <em>quickly.</em><br>Don't overthink it or chase perfection."</div>
+      <div class="closer-sub">Impact AI Academy · Bait / Lead-Magnet Framework</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const MODEL = 'claude-sonnet-4-6';
+const STEPS = [
+  { label: 'Match The Buyer', num: '01' },
+  { label: 'Offer Type', num: '02' },
+  { label: 'Format & Bump', num: '03' },
+  { label: 'Stack The Funnel', num: '04' },
+];
+
+let currentStep = 1;
+let completedSteps = new Set();
+let selectedOffer = '';
+let selectedFormat = '';
+
+function buildProgressPills() {
+  const bar = document.getElementById('progressPills');
+  bar.innerHTML = '';
+  STEPS.forEach((s, i) => {
+    const btn = document.createElement('button');
+    const isActive = i + 1 === currentStep;
+    const isDone = completedSteps.has(i + 1);
+    const isAccessible = isActive || isDone;
+    btn.className = 'pill' + (isActive ? ' active' : '') + (isDone ? ' done' : '') + (!isAccessible ? ' disabled' : '');
+    btn.innerHTML = `<span class="pill-num">${isDone ? '✓' : s.num}</span> ${s.label}`;
+    btn.onclick = () => { if (isAccessible) goToStep(i + 1); };
+    bar.appendChild(btn);
+  });
+}
+
+function goToStep(n) {
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  const pane = document.getElementById('step' + n);
+  if (pane) {
+    pane.classList.add('active');
+    currentStep = n;
+    if (n > 1) for (let i = 1; i < n; i++) completedSteps.add(i);
+  }
+  buildProgressPills();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function selectOffer(el) {
+  document.querySelectorAll('.offer-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedOffer = el.dataset.offer;
+}
+
+function selectFormat(el) {
+  document.querySelectorAll('.format-card').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedFormat = el.dataset.format;
+}
+
+function appendHint(id, text) {
+  const el = document.getElementById(id);
+  if (el.value && !el.value.endsWith(', ')) el.value += ', ';
+  el.value += text;
+}
+
+// ---- Claude-in-Claude API call (runs inside the artifact) ----
+async function callClaude(prompt, maxTokens) {
+  const resp = await fetch('/api/claude', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: maxTokens || 1000,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+  const data = await resp.json();
+  return data.content?.map(b => b.text || '').join('') || 'No response.';
+}
+
+// ===== ROBUSTNESS HELPERS =====
+function escapeHtml(s) {
+  if (s == null) return '';
+  return String(s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function parseJSON(raw) {
+  if (!raw) return null;
+  let s = String(raw).replace(/```json/gi, '').replace(/```/g, '').trim();
+  const first = s.indexOf('{'), last = s.lastIndexOf('}');
+  if (first !== -1 && last !== -1) s = s.slice(first, last + 1);
+  // pass 1: direct
+  try { return JSON.parse(s); } catch (e) {}
+  // pass 2: cleanup smart quotes + trailing commas
+  let c = s.replace(/[\u201C\u201D]/g, '"').replace(/[\u2018\u2019]/g, "'")
+           .replace(/,\s*([}\]])/g, '$1');
+  try { return JSON.parse(c); } catch (e) {}
+  // pass 3: balance braces/brackets
+  let open = (c.match(/{/g)||[]).length, close = (c.match(/}/g)||[]).length;
+  while (close < open) { c += '}'; close++; }
+  let ob = (c.match(/\[/g)||[]).length, cb = (c.match(/\]/g)||[]).length;
+  while (cb < ob) { c += ']'; cb++; }
+  try { return JSON.parse(c); } catch (e) {}
+  return null;
+}
+// Registry so suggestion data never lives in HTML attributes
+const SG = {};
+
+async function callClaudeJSON(prompt, maxTokens) {
+  let raw = await callClaude(prompt, maxTokens || 1400);
+  let obj = parseJSON(raw);
+  if (obj) return obj;
+  // one automatic retry, stricter
+  raw = await callClaude(prompt + '\n\nOutput ONLY the raw JSON object. Start with { and end with }. No markdown.', maxTokens || 1400);
+  return parseJSON(raw);
+}
+
+function getInputs() {
+  return {
+    product: document.getElementById('q1_product').value.trim(),
+    result: document.getElementById('q1_result').value.trim(),
+    language: document.getElementById('q1_language').value.trim(),
+    idea: document.getElementById('q1_idea').value.trim(),
+    bait: document.getElementById('q3_bait').value.trim(),
+    bump: document.getElementById('q3_bump').value.trim(),
+    oto1: document.getElementById('q4_oto1').value.trim(),
+    oto2: document.getElementById('q4_oto2').value.trim(),
+    biztype: document.getElementById('q4_biztype').value.trim(),
+  };
+}
+
+// ===== SUGGESTION ENGINE (cards + chips) =====
+function fieldRemove(fieldId, text) {
+  const el = document.getElementById(fieldId);
+  if (!el) return;
+  let parts = el.value.split(',').map(s => s.trim()).filter(Boolean);
+  parts = parts.filter(p => p.toLowerCase() !== text.toLowerCase());
+  el.value = parts.join(', ');
+}
+function fieldAdd(fieldId, text) {
+  const el = document.getElementById(fieldId);
+  if (!el) return;
+  const cur = el.value.trim();
+  // no dupes
+  const exists = cur.split(',').some(s => s.trim().toLowerCase() === text.toLowerCase());
+  if (exists) return;
+  el.value = cur ? cur.replace(/[,\s]+$/, '') + ', ' + text : text;
+}
+function setFieldValue(fieldId, text) {
+  const el = document.getElementById(fieldId);
+  if (el) el.value = text;
+}
+
+// Cards are MULTI-SELECT toggles: click adds + marks ✓, click again removes + back to +
+function toggleCard(key, idx, fieldId) {
+  const card = document.getElementById(key + '_c' + idx);
+  const item = SG[key].cards[idx];
+  const text = item.insert || item.title;
+  const isAdded = card.classList.contains('added');
+  if (isAdded) {
+    fieldRemove(fieldId, text);
+    card.classList.remove('added');
+    card.querySelector('.sg-card-add').textContent = '+';
+  } else {
+    fieldAdd(fieldId, text);
+    card.classList.add('added');
+    card.querySelector('.sg-card-add').textContent = '✓';
+  }
+}
+function toggleChip(key, idx, fieldId) {
+  const chip = document.getElementById(key + '_h' + idx);
+  const txt = SG[key].chips[idx];
+  const isAdded = chip.classList.contains('added');
+  if (isAdded) {
+    fieldRemove(fieldId, txt);
+    chip.classList.remove('added');
+    chip.querySelector('.ic').textContent = '+';
+  } else {
+    fieldAdd(fieldId, txt);
+    chip.classList.add('added');
+    chip.querySelector('.ic').textContent = '✓';
+  }
+}
+function addAllCards(key, fieldId) {
+  SG[key].cards.forEach((c, i) => {
+    const card = document.getElementById(key + '_c' + i);
+    if (card && !card.classList.contains('added')) {
+      fieldAdd(fieldId, c.insert || c.title);
+      card.classList.add('added');
+      card.querySelector('.sg-card-add').textContent = '✓';
+    }
+  });
+}
+function addAllChips(key, fieldId) {
+  SG[key].chips.forEach((t, i) => {
+    const chip = document.getElementById(key + '_h' + i);
+    if (chip && !chip.classList.contains('added')) {
+      fieldAdd(fieldId, t);
+      chip.classList.add('added');
+      chip.querySelector('.ic').textContent = '✓';
+    }
+  });
+}
+
+function renderSuggestions(key, data, fieldMap) {
+  SG[key] = { cards: data.cards || [], chips: data.chips || [] };
+  let html = '';
+  if (data.note) html += `<div class="sg-note">${escapeHtml(data.note)}</div>`;
+  if (data.cards && data.cards.length) {
+    html += `<div class="sg-group"><div class="sg-group-label">${escapeHtml(data.cards_label || 'Tap any to add')}</div><div class="sg-cards">`;
+    data.cards.forEach((c, i) => {
+      html += `<button class="sg-card" id="${key}_c${i}" onclick="toggleCard('${key}',${i},'${fieldMap.card}')">
+        <div class="sg-card-top">
+          <span class="sg-card-icon">${escapeHtml(c.icon || '✦')}</span>
+          <span class="sg-card-title">${escapeHtml(c.title || '')}</span>
+          <span class="sg-card-add">+</span>
+        </div>
+        <div class="sg-card-desc">${escapeHtml(c.desc || '')}</div>
+      </button>`;
+    });
+    html += `</div><button class="sg-addall" onclick="addAllCards('${key}','${fieldMap.card}')">+ Add all</button></div>`;
+  }
+  if (data.chips && data.chips.length) {
+    html += `<div class="sg-group"><div class="sg-group-label">${escapeHtml(data.chips_label || 'Quick add')}</div><div class="sg-chips">`;
+    data.chips.forEach((t, i) => {
+      html += `<button class="sg-chip" id="${key}_h${i}" onclick="toggleChip('${key}',${i},'${fieldMap.chip}')"><span class="ic">+</span>${escapeHtml(t)}</button>`;
+    });
+    html += `</div><button class="sg-addall" onclick="addAllChips('${key}','${fieldMap.chip}')">+ Add all to box</button></div>`;
+  }
+  return html;
+}
+
+// Last-resort: turn any plain text into cards so the UI is NEVER a text blob.
+function textToCards(raw) {
+  const lines = String(raw).split('\n').map(l => l.trim())
+    .filter(l => l && !/^[•\-*]?\s*$/.test(l));
+  const cards = [];
+  const icons = ['✦','🎯','⚡','📌','💡','🔑','🚀','🧲'];
+  lines.forEach(l => {
+    let t = l.replace(/^\**\d+[\.\)]\s*/, '').replace(/^[•\-*]\s*/, '').replace(/\*+/g, '').trim();
+    if (!t) return;
+    // split "Title: desc" or "Title - desc"
+    let title = t, desc = '';
+    const m = t.match(/^["“]?(.+?)["”]?\s*[:\-–—]\s*(.+)$/);
+    if (m) { title = m[1].trim(); desc = m[2].trim(); }
+    if (title.length > 70 && !desc) { desc = title; title = title.slice(0, 60) + '…'; }
+    cards.push({ icon: icons[cards.length % icons.length], title: title.slice(0, 80), desc: desc.slice(0, 140) });
+  });
+  return cards.slice(0, 5);
+}
+
+async function getAIAssist(step) {
+  const btn = document.getElementById('btn_' + step);
+  const responseEl = document.getElementById('ai_' + step);
+  const body = document.getElementById('sg_' + step);
+  btn.classList.add('loading'); btn.disabled = true;
+  responseEl.classList.add('visible');
+  body.innerHTML = `<div class="viz-loading"><span class="sp"></span> Thinking…</div>`;
+
+  const v = getInputs();
+  let prompt = '', fieldMap = {};
+
+  if (step === 'step1') {
+    fieldMap = { card: 'q1_idea', chip: 'q1_language' };
+    prompt = `You are a DotCom Secrets bait strategist. A "bait" is a free lead magnet that attracts a dream customer and repels beginners.
+Offer/dream customer: ${v.product || 'not specified'}
+#1 result wanted: ${v.result || 'unknown'}
+Insider language so far: ${v.language || 'none'}
+Splinter-off idea so far: ${v.idea || 'none'}
+
+Return ONLY valid JSON, no markdown, no preamble, with this schema:
+{
+  "note": "one short sentence framing the bait direction (max 22 words)",
+  "cards_label": "Bait concepts that self-select your buyer",
+  "cards": [ {"icon":"emoji","title":"short bait title (max 7 words)","desc":"why the dream buyer craves it but a beginner skips it (max 20 words)"}, ... 3 items ],
+  "chips_label": "Insider language to add",
+  "chips": ["term1","term2", ... 5-7 short insider terms this buyer uses]
+}`;
+  } else if (step === 'step2') {
+    fieldMap = { card: 'q1_idea', chip: 'q1_language' };
+    prompt = `DotCom Secrets offer-type selection. Five building blocks: Free-Plus-Shipping, Trial ($1), Tripwire (~$7), Self-Liquidating Offer ($37-97), Straight Sale ($97-5000+).
+Offer/customer: ${v.product || 'unknown'} | Result: ${v.result || 'unknown'} | Bait idea: ${v.idea || 'unknown'} | Leaning: ${selectedOffer || 'undecided'}
+
+Return ONLY valid JSON, no markdown, no preamble:
+{
+  "note": "one sentence naming the best-fit offer type and the price to test (max 24 words)",
+  "cards_label": "Offer types ranked for your market",
+  "cards": [ {"icon":"emoji","title":"offer type + price band","desc":"why it fits or the risk + fallback (max 20 words)"}, ... 3 items, best first ],
+  "chips_label": "Price points to test",
+  "chips": ["$ amount or term", ... 4-6 short items]
+}`;
+  } else if (step === 'step3') {
+    fieldMap = { card: 'q3_bait', chip: 'q3_bump' };
+    prompt = `Refine a DotCom Secrets bait name and order-form bump.
+Offer/customer: ${v.product || 'unknown'} | Result: ${v.result || 'unknown'} | Format: ${selectedFormat || 'undecided'} | Bait so far: ${v.bait || 'none'} | Bump so far: ${v.bump || 'none'}
+
+Return ONLY valid JSON, no markdown, no preamble:
+{
+  "note": "one sentence on why this format qualifies the buyer (max 22 words)",
+  "cards_label": "Punchy bait name options (tap to use)",
+  "cards": [ {"icon":"emoji","title":"the bait name","desc":"one line on what's inside (max 16 words)"}, ... 3 items ],
+  "chips_label": "Order-bump ideas (~$37 band)",
+  "chips": ["$37 - short bump name", ... 4-5 items]
+}`;
+  } else if (step === 'step4') {
+    fieldMap = { card: 'q4_oto1', chip: 'q4_oto2' };
+    prompt = `Design the upsell stack for a DotCom Secrets bait funnel.
+Offer/customer: ${v.product || 'unknown'} | Bait: ${v.bait || 'unknown'} | Offer type: ${selectedOffer || 'unknown'} | Bump: ${v.bump || 'none'} | Biz type: ${v.biztype || 'unknown'}
+
+Return ONLY valid JSON, no markdown, no preamble:
+{
+  "note": "one sentence on whether leading with free is smart here or to use a straight sale (max 24 words)",
+  "cards_label": "First one-click upsell options",
+  "cards": [ {"icon":"emoji","title":"$price - upsell name","desc":"what it delivers (max 16 words)"}, ... 3 items ],
+  "chips_label": "Upsell 2 and 3 ideas",
+  "chips": ["$price - name", ... 4-5 items]
+}`;
+  }
+
+  try {
+    const data = await callClaudeJSON(prompt, 1300);
+    if (data && (data.cards || data.chips)) {
+      body.innerHTML = renderSuggestions(step, data, fieldMap);
+    } else {
+      // JSON failed: get plain text and convert it into clickable cards anyway
+      const raw = await callClaude(prompt.replace(/Return ONLY valid JSON[\s\S]*$/, 'Give 4 short, punchy suggestions, one per line. No numbering, no markdown.'), 800);
+      const cards = textToCards(raw);
+      if (cards.length) {
+        body.innerHTML = renderSuggestions(step, { cards_label: 'Tap any to add', cards }, fieldMap);
+      } else {
+        body.innerHTML = `<div class="sg-note">Add a bit more detail in the fields above, then tap again for suggestions.</div>`;
+      }
+    }
+  } catch (e) {
+    body.innerHTML = `<div class="sg-note">Could not reach the AI right now. Check your connection and tap again.</div>`;
+  }
+  btn.classList.remove('loading'); btn.disabled = false;
+}
+
+// ===== VISUAL OUTPUT RENDERERS =====
+function buildContext(v) {
+  return `Offer / dream customer: ${v.product}
+#1 result wanted: ${v.result}
+Insider language: ${v.language}
+Splinter-off bait idea: ${v.idea}
+Chosen offer type: ${selectedOffer}
+Chosen format: ${selectedFormat}
+Bait name + contents: ${v.bait}
+Order-form bump: ${v.bump}
+Upsell 1: ${v.oto1}
+Upsell 2/3: ${v.oto2}
+Business type: ${v.biztype}`.trim();
+}
+
+async function generateOutput() {
+  completedSteps.add(4);
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('output').classList.add('active');
+  buildProgressPills();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  const v = getInputs();
+  const ctx = buildContext(v);
+
+  await renderBait(ctx);
+  await renderOffer(ctx);
+  await renderFormat(ctx, v);
+  await renderStack(ctx);
+  await renderAction(ctx);
+}
+
+function vizError(id) {
+  document.getElementById(id).innerHTML =
+    `<div class="callout yellow"><div class="callout-icon">⚠️</div><div><div class="callout-head">Couldn't build this section</div><div class="callout-text">Go back, add a little more detail to your inputs, and generate again.</div></div></div>`;
+}
+
+async function renderBait(ctx) {
+  const prompt = `${ctx}
+
+You are finalizing a DotCom Secrets "bait" (lead magnet). Return ONLY valid JSON, no markdown, no preamble:
+{
+  "name": "final bait name (max 8 words)",
+  "icon": "single emoji that fits the bait",
+  "tagline": "one line on who it is for (max 14 words)",
+  "inside": [ {"icon":"emoji","title":"component (max 5 words)","text":"one line (max 14 words)"}, ... 3-4 items ],
+  "self_select": "one sentence: why the dream buyer craves it and beginners skip it (max 26 words)"
+}`;
+  try {
+    const d = await callClaudeJSON(prompt, 1200);
+    if (!d) return vizError('out_bait');
+    let cards = (d.inside || []).map(it =>
+      `<div class="viz-card"><div class="vc-icon">${escapeHtml(it.icon||'•')}</div><div class="vc-title">${escapeHtml(it.title||'')}</div><div class="vc-text">${escapeHtml(it.text||'')}</div></div>`).join('');
+    document.getElementById('out_bait').innerHTML = `
+      <div class="viz">
+        <div class="viz-avatar">
+          <div class="ava-badge">${escapeHtml(d.icon||'🎁')}</div>
+          <div class="ava-body">
+            <div class="ava-tag">Your Bait</div>
+            <div class="ava-name"><em>${escapeHtml(d.name||'')}</em></div>
+            <div class="ava-desc">${escapeHtml(d.tagline||'')}</div>
+          </div>
+        </div>
+        <div class="viz-cards">${cards}</div>
+        <div class="callout green" style="margin-top:0.8rem;"><div class="callout-icon">🎯</div><div><div class="callout-head">Why it self-selects your buyer</div><div class="callout-text">${escapeHtml(d.self_select||'')}</div></div></div>
+      </div>`;
+  } catch (e) { vizError('out_bait'); }
+}
+
+async function renderOffer(ctx) {
+  const prompt = `${ctx}
+
+Pick the DotCom Secrets offer type (Free-Plus-Shipping, Trial, Tripwire, SLO, Straight Sale). Return ONLY valid JSON, no markdown:
+{
+  "type": "chosen offer type",
+  "icon": "single emoji",
+  "price": "price point to test e.g. Free + $7.95 ship, or $37",
+  "why": "2 short sentences why it fits this market (max 34 words)",
+  "risk": "fallback if this offer type is risky here, else empty string (max 18 words)",
+  "fit_score": 0-100 integer for how well free-leading fits this market
+}`;
+  try {
+    const d = await callClaudeJSON(prompt, 1100);
+    if (!d) return vizError('out_offer');
+    const score = Math.max(0, Math.min(100, parseInt(d.fit_score) || 60));
+    const riskHtml = d.risk ? `<div class="callout yellow" style="margin-top:0.7rem;"><div class="callout-icon">⚠️</div><div><div class="callout-head">If that is risky</div><div class="callout-text">${escapeHtml(d.risk)}</div></div></div>` : '';
+    document.getElementById('out_offer').innerHTML = `
+      <div class="viz">
+        <div class="viz-stats">
+          <div class="stat-tile"><div class="st-icon">${escapeHtml(d.icon||'🎟️')}</div><div class="st-num" style="font-size:1rem;line-height:1.2;">${escapeHtml(d.type||'')}</div><div class="st-label">Offer Type</div></div>
+          <div class="stat-tile"><div class="st-icon">💵</div><div class="st-num" style="font-size:1.05rem;">${escapeHtml(d.price||'')}</div><div class="st-label">Price To Test</div></div>
+          <div class="stat-tile"><div class="st-icon">📊</div><div class="st-num">${score}</div><div class="st-label">Free-Lead Fit</div></div>
+        </div>
+        <div class="viz-bars" style="margin-top:0.8rem;">
+          <div class="bar-row"><div class="bar-label">Fit for free-leading</div><div class="bar-track"><div class="bar-fill ${score>=60?'alt':''}" data-w="${score}">${score}%</div></div></div>
+        </div>
+        <div class="callout red" style="margin-top:0.7rem;"><div class="callout-icon">${escapeHtml(d.icon||'🎟️')}</div><div><div class="callout-head">Why ${escapeHtml(d.type||'this')} fits</div><div class="callout-text">${escapeHtml(d.why||'')}</div></div></div>
+        ${riskHtml}
+      </div>`;
+    animateBars('out_offer');
+  } catch (e) { vizError('out_offer'); }
+}
+
+async function renderFormat(ctx, v) {
+  const prompt = `${ctx}
+
+Decide bait format and the order-form bump (DotCom Secrets). Return ONLY valid JSON, no markdown:
+{
+  "format": "Physical (Free-Plus-Shipping) or Digital Bribe",
+  "format_why": "one sentence why this format qualifies the buyer (max 24 words)",
+  "headline": "the squeeze/order page headline (max 10 words)",
+  "bump_name": "order bump product name (max 6 words)",
+  "bump_price": "$ amount e.g. $37",
+  "bump_copy": "one line of bump copy placed after the card field (max 22 words)"
+}`;
+  try {
+    const d = await callClaudeJSON(prompt, 1100);
+    if (!d) return vizError('out_format');
+    const isPhysical = /phys/i.test(d.format || '');
+    document.getElementById('out_format').innerHTML = `
+      <div class="viz" style="display:grid;grid-template-columns:230px 1fr;gap:1rem;align-items:start;">
+        <div class="viz-mockup" style="margin-top:0;">
+          <div class="device">
+            <div class="scr">
+              <div class="scr-top">${escapeHtml(d.headline||'Get The Free Guide')}</div>
+              <div class="scr-body">
+                <div class="scr-line"></div><div class="scr-line s"></div>
+                ${isPhysical ? '<div class="scr-field"></div><div class="scr-field"></div>' : '<div class="scr-field"></div>'}
+                <div class="scr-cta">${isPhysical ? 'Ship My Free Copy' : 'Send It To Me'}</div>
+                <div style="margin-top:0.5rem;border:1px dashed var(--red);border-radius:6px;padding:0.4rem;font-size:0.6rem;color:var(--red-deep);text-align:center;">+ ${escapeHtml(d.bump_price||'$37')} ${escapeHtml(d.bump_name||'add-on')}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="viz-section-h">Format</div>
+          <div class="viz-card" style="margin-bottom:0.7rem;"><div class="vc-icon">${isPhysical?'📦':'📄'}</div><div class="vc-title">${escapeHtml(d.format||'')}</div><div class="vc-text">${escapeHtml(d.format_why||'')}</div></div>
+          <div class="viz-section-h">Order-Form Bump</div>
+          <div class="viz-avatar" style="padding:1rem 1.1rem;">
+            <div class="ava-badge" style="width:46px;height:46px;font-size:1.2rem;">🛒</div>
+            <div class="ava-body">
+              <div class="ava-tag">Adds ~34% revenue</div>
+              <div class="ava-name" style="font-size:1.05rem;"><em>${escapeHtml(d.bump_price||'$37')}</em> ${escapeHtml(d.bump_name||'')}</div>
+              <div class="ava-desc">${escapeHtml(d.bump_copy||'')}</div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  } catch (e) { vizError('out_format'); }
+}
+
+async function renderStack(ctx) {
+  const prompt = `${ctx}
+
+Build the funnel stack and 100-visitor revenue model (DotCom Secrets). Use realistic take rates. Return ONLY valid JSON, no markdown:
+{
+  "rungs": [ {"name":"Bait","price":"Free","rate":"8% of visitors"}, {"name":"Order Bump","price":"$37","rate":"34% of buyers"}, {"name":"Upsell 1","price":"$197","rate":"25%"}, ... include Upsell 2/3 if present ],
+  "visitors": 100,
+  "buyers": integer number of front-end buyers from 100 visitors,
+  "revenue": integer total immediate revenue per 100 visitors,
+  "rev_per_lead": "string like $66",
+  "vs_paid_revenue": integer revenue if instead leading with a paid frontend at ~1% conversion,
+  "verdict": "one sentence verdict (max 24 words)"
+}`;
+  try {
+    const d = await callClaudeJSON(prompt, 1500);
+    if (!d) return vizError('out_stack');
+    let funnel = '';
+    (d.rungs || []).forEach((r, i) => {
+      if (i > 0) funnel += `<div class="funnel-connector"></div>`;
+      funnel += `<div class="funnel-step"><div class="funnel-bar">
+        <span class="f-rung">${i+1}</span>
+        <span class="f-body"><span class="f-name">${escapeHtml(r.name||'')}</span><span class="f-sub">${escapeHtml(r.rate||'')}</span></span>
+        <span class="f-price">${escapeHtml(r.price||'')}</span>
+      </div></div>`;
+    });
+    const rev = parseInt(d.revenue)||0, vsPaid = parseInt(d.vs_paid_revenue)||0;
+    const maxRev = Math.max(rev, vsPaid, 1);
+    document.getElementById('out_stack').innerHTML = `
+      <div class="viz">
+        <div class="viz-section-h">The Stack</div>
+        <div class="viz-funnel">${funnel}</div>
+        <div class="viz-stats" style="margin-top:0.9rem;">
+          <div class="stat-tile"><div class="st-icon">👥</div><div class="st-num">${parseInt(d.buyers)||0}</div><div class="st-label">Buyers / 100 visitors</div></div>
+          <div class="stat-tile"><div class="st-icon">💰</div><div class="st-num">$${rev}</div><div class="st-label">Revenue / 100</div></div>
+          <div class="stat-tile"><div class="st-icon">⚡</div><div class="st-num">${escapeHtml(d.rev_per_lead||'$0')}</div><div class="st-label">Per Lead</div></div>
+        </div>
+        <div class="viz-section-h" style="margin-top:0.9rem;">Free-Lead Funnel vs Paid Frontend (per 100 visitors)</div>
+        <div class="viz-bars">
+          <div class="bar-row"><div class="bar-label">Free + upsells</div><div class="bar-track"><div class="bar-fill alt" data-w="${Math.round(rev/maxRev*100)}">$${rev}</div></div></div>
+          <div class="bar-row"><div class="bar-label">Paid frontend</div><div class="bar-track"><div class="bar-fill" data-w="${Math.round(vsPaid/maxRev*100)}">$${vsPaid}</div></div></div>
+        </div>
+        <div class="callout green" style="margin-top:0.7rem;"><div class="callout-icon">📈</div><div><div class="callout-head">Verdict</div><div class="callout-text">${escapeHtml(d.verdict||'')}</div></div></div>
+      </div>`;
+    animateBars('out_stack');
+  } catch (e) { vizError('out_stack'); }
+}
+
+async function renderAction(ctx) {
+  const prompt = `${ctx}
+
+Give a build plan to ship this bait funnel this week (DotCom Secrets: do it fast, no perfection). Return ONLY valid JSON, no markdown:
+{
+  "phases": [ {"days":"Day 1-2","icon":"emoji","title":"phase name (max 5 words)","tasks":["task (max 12 words)","task","task"]}, ... 3 phases ]
+}`;
+  try {
+    const d = await callClaudeJSON(prompt, 1300);
+    if (!d || !d.phases) return vizError('out_action');
+    let cols = d.phases.map(p =>
+      `<div class="viz-card" style="border-left-color:var(--red);">
+        <div class="vc-icon">${escapeHtml(p.icon||'✅')}</div>
+        <div style="font-family:var(--mono);font-size:0.58rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--red);margin-bottom:0.2rem;">${escapeHtml(p.days||'')}</div>
+        <div class="vc-title">${escapeHtml(p.title||'')}</div>
+        <div class="vc-text" style="margin-top:0.35rem;">${(p.tasks||[]).map(t=>'• '+escapeHtml(t)).join('<br>')}</div>
+      </div>`).join('');
+    document.getElementById('out_action').innerHTML = `<div class="viz"><div class="viz-cards" style="grid-template-columns:repeat(3,1fr);">${cols}</div></div>`;
+  } catch (e) { vizError('out_action'); }
+}
+
+function animateBars(scopeId) {
+  const scope = document.getElementById(scopeId);
+  requestAnimationFrame(() => {
+    scope.querySelectorAll('.bar-fill').forEach(b => {
+      const w = b.getAttribute('data-w') || '0';
+      b.style.width = w + '%';
+    });
+  });
+}
+
+function resetAll() {
+  currentStep = 1;
+  completedSteps.clear();
+  selectedOffer = '';
+  selectedFormat = '';
+  document.querySelectorAll('textarea, input[type="text"]').forEach(el => el.value = '');
+  document.querySelectorAll('.offer-option, .format-card').forEach(el => el.classList.remove('selected'));
+  document.querySelectorAll('.ai-response').forEach(el => {
+    const b = el.querySelector('.sg-body'); if (b) b.innerHTML = '';
+    el.classList.remove('visible');
+  });
+  goToStep(1);
+}
+
+buildProgressPills();
+</script>
+</body>
+</html>
